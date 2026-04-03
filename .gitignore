@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Environment variables - NEVER commit these
+.env
+**/.env
+.env.local
+.env.production
+
+# Android build
+ExpenseTracker/android/build/
+ExpenseTracker/android/app/build/
+ExpenseTracker/android/.gradle/
+ExpenseTracker/android/.kotlin/
+ExpenseTracker/android/app/.cxx/
+ExpenseTracker/android/local.properties
+
+# iOS build
+ExpenseTracker/ios/build/
+ExpenseTracker/ios/Pods/
+
+# Metro bundler
+ExpenseTracker/.metro-health-check*
+
+# Misc
+.DS_Store
+*.log
+npm-debug.log*
+yarn-error.log
+coverage/
