@@ -1,39 +1,41 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { COLORS, CATEGORY_COLORS, CATEGORY_ICONS } from '../utils/colors';
 
 export default function ExpenseCard({ item, onDelete, onEdit }) {
-  const color = CATEGORY_COLORS[item.category] || CATEGORY_COLORS.Other;
-  const icon = CATEGORY_ICONS[item.category] || '💰';
-  const date = new Date(item.date).toLocaleDateString('en-IN', {
-    day: 'numeric',
-    month: 'short',
+  const color   = CATEGORY_COLORS[item.category] || CATEGORY_COLORS.Other;
+  const iconName = CATEGORY_ICONS[item.category] || 'cash';
+  const date    = new Date(item.date || item.createdAt).toLocaleDateString('en-IN', {
+    day: 'numeric', month: 'short',
   });
 
   return (
     <View style={styles.card}>
-      <View style={[styles.iconBox, { backgroundColor: color + '20' }]}>
-        <Text style={styles.icon}>{icon}</Text>
+      <View style={[styles.iconBox, { backgroundColor: color + '22' }]}>
+        <Icon name={iconName} size={24} color={color} />
       </View>
       <View style={styles.info}>
-        <Text style={styles.note} numberOfLines={1}>
-          {item.note || item.category}
-        </Text>
-        <Text style={styles.meta}>
-          {item.category} · {date}
-        </Text>
+        <Text style={styles.note} numberOfLines={1}>{item.note || item.category}</Text>
+        <View style={styles.metaRow}>
+          <View style={[styles.catBadge, { backgroundColor: color + '18' }]}>
+            <Text style={[styles.catText, { color }]}>{item.category}</Text>
+          </View>
+          <Icon name="calendar-outline" size={11} color={COLORS.subtext} style={{ marginRight: 2 }} />
+          <Text style={styles.date}>{date}</Text>
+        </View>
       </View>
       <View style={styles.right}>
-        <Text style={styles.amount}>₹{item.amount}</Text>
+        <Text style={styles.amount}>₹{Number(item.amount).toLocaleString('en-IN')}</Text>
         <View style={styles.actions}>
           {onEdit && (
             <TouchableOpacity onPress={() => onEdit(item)} style={styles.actionBtn}>
-              <Text style={styles.editText}>✏️</Text>
+              <Icon name="pencil-outline" size={16} color={COLORS.primary} />
             </TouchableOpacity>
           )}
           {onDelete && (
             <TouchableOpacity onPress={() => onDelete(item._id)} style={styles.actionBtn}>
-              <Text style={styles.delText}>✕</Text>
+              <Icon name="trash-can-outline" size={16} color={COLORS.danger} />
             </TouchableOpacity>
           )}
         </View>
@@ -44,34 +46,23 @@ export default function ExpenseCard({ item, onDelete, onEdit }) {
 
 const styles = StyleSheet.create({
   card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: COLORS.card,
-    borderRadius: 14,
-    padding: 14,
-    marginHorizontal: 16,
-    marginVertical: 5,
-    shadowColor: '#000',
-    shadowOpacity: 0.06,
-    shadowRadius: 6,
-    elevation: 2,
+    flexDirection: 'row', alignItems: 'center',
+    backgroundColor: COLORS.white, borderRadius: 16,
+    padding: 14, marginHorizontal: 16, marginVertical: 5,
+    shadowColor: '#000', shadowOpacity: 0.05, shadowRadius: 8, elevation: 2,
   },
   iconBox: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 12,
+    width: 48, height: 48, borderRadius: 14,
+    alignItems: 'center', justifyContent: 'center', marginRight: 12,
   },
-  icon: { fontSize: 22 },
   info: { flex: 1 },
-  note: { fontSize: 15, fontWeight: '600', color: COLORS.text },
-  meta: { fontSize: 12, color: COLORS.subtext, marginTop: 2 },
+  note: { fontSize: 15, fontWeight: '700', color: COLORS.text, marginBottom: 5 },
+  metaRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  catBadge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, marginRight: 4 },
+  catText: { fontSize: 11, fontWeight: '700' },
+  date: { fontSize: 11, color: COLORS.subtext },
   right: { alignItems: 'flex-end' },
-  amount: { fontSize: 17, fontWeight: '700', color: COLORS.text },
-  actions: { flexDirection: 'row', marginTop: 4, gap: 6 },
-  actionBtn: { padding: 2 },
-  editText: { fontSize: 13 },
-  delText: { fontSize: 12, color: COLORS.subtext },
+  amount: { fontSize: 16, fontWeight: '800', color: COLORS.text },
+  actions: { flexDirection: 'row', marginTop: 6, gap: 8 },
+  actionBtn: { padding: 4 },
 });

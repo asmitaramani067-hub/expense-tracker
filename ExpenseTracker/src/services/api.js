@@ -4,7 +4,7 @@ import { BASE_URL } from '../config/api';
 
 const TOKEN_KEY = 'auth_token';
 
-const client = axios.create({ baseURL: BASE_URL, timeout: 8000 });
+const client = axios.create({ baseURL: BASE_URL, timeout: 60000 }); // 60s for Render cold start
 
 // Attach token to every request
 client.interceptors.request.use(
@@ -25,7 +25,13 @@ export const register = async (name, email, password) => {
     await AsyncStorage.setItem('auth_user', JSON.stringify(data.user));
     return { success: true, user: data.user };
   } catch (err) {
-    return { success: false, error: err.response?.data?.error || 'Registration failed' };
+    console.log('Register error:', err.code, err.message, JSON.stringify(err.response?.data));
+    if (err.code === 'ECONNABORTED' || !err.response) {
+      return { success: false, error: 'Server is waking up, please try again in 30 seconds.' };
+    }
+    const data = err.response?.data;
+    const message = data?.error || data?.message || data?.msg || JSON.stringify(data);
+    return { success: false, error: message || 'Registration failed' };
   }
 };
 
@@ -36,7 +42,13 @@ export const login = async (email, password) => {
     await AsyncStorage.setItem('auth_user', JSON.stringify(data.user));
     return { success: true, user: data.user };
   } catch (err) {
-    return { success: false, error: err.response?.data?.error || 'Login failed' };
+    console.log('Login error:', err.code, err.message, JSON.stringify(err.response?.data));
+    if (err.code === 'ECONNABORTED' || !err.response) {
+      return { success: false, error: 'Server is waking up, please try again in 30 seconds.' };
+    }
+    const data = err.response?.data;
+    const message = data?.error || data?.message || data?.msg || JSON.stringify(data);
+    return { success: false, error: message || 'Login failed' };
   }
 };
 

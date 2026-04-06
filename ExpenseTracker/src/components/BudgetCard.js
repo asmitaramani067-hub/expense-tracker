@@ -1,19 +1,26 @@
-import React, { useState } from 'react';
-import {
-  View, Text, StyleSheet, TouchableOpacity,
-  Modal, TextInput, Alert,
-} from 'react-native';
+import React, { useState, useRef, useEffect } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, Modal, TextInput, Alert, Animated } from 'react-native';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { COLORS } from '../utils/colors';
 import { setBudget } from '../services/api';
 
 export default function BudgetCard({ limit, spent, onUpdated }) {
   const [modalVisible, setModalVisible] = useState(false);
   const [input, setInput] = useState('');
+  const barAnim = useRef(new Animated.Value(0)).current;
 
-  const percent = limit > 0 ? Math.min((spent / limit) * 100, 100) : 0;
+  const percent   = limit > 0 ? Math.min((spent / limit) * 100, 100) : 0;
   const remaining = limit - spent;
-  const isOver = spent > limit && limit > 0;
-  const barColor = percent > 90 ? COLORS.danger : percent > 70 ? '#F59E0B' : COLORS.success;
+  const isOver    = spent > limit && limit > 0;
+  const barColor  = percent > 90 ? COLORS.danger : percent > 70 ? COLORS.warning : COLORS.success;
+
+  useEffect(() => {
+    Animated.timing(barAnim, {
+      toValue: percent / 100,
+      duration: 800,
+      useNativeDriver: false,
+    }).start();
+  }, [percent]);
 
   const handleSave = async () => {
     const val = parseFloat(input);
@@ -24,13 +31,21 @@ export default function BudgetCard({ limit, spent, onUpdated }) {
     onUpdated && onUpdated();
   };
 
+  const barWidth = barAnim.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] });
+
   return (
     <>
       <View style={styles.card}>
         <View style={styles.header}>
-          <Text style={styles.title}>Monthly Budget</Text>
-          <TouchableOpacity onPress={() => { setInput(limit ? String(limit) : ''); setModalVisible(true); }}>
-            <Text style={styles.editBtn}>{limit ? 'Edit' : 'Set Budget'}</Text>
+          <View style={styles.titleRow}>
+            <Icon name="bullseye-arrow" size={18} color={COLORS.primary} />
+            <Text style={styles.title}>Monthly Budget</Text>
+          </View>
+          <TouchableOpacity
+            style={styles.editBtn}
+            onPress={() => { setInput(limit ? String(limit) : ''); setModalVisible(true); }}
+          >
+            <Text style={styles.editBtnText}>{limit ? 'Edit' : 'Set Budget'}</Text>
           </TouchableOpacity>
         </View>
 
@@ -39,13 +54,18 @@ export default function BudgetCard({ limit, spent, onUpdated }) {
             <View style={styles.amounts}>
               <Text style={styles.spent}>₹{spent.toLocaleString('en-IN')} spent</Text>
               <Text style={[styles.remaining, isOver && { color: COLORS.danger }]}>
-                {isOver ? `₹${Math.abs(remaining).toLocaleString('en-IN')} over` : `₹${remaining.toLocaleString('en-IN')} left`}
+                {isOver
+                  ? `₹${Math.abs(remaining).toLocaleString('en-IN')} over`
+                  : `₹${remaining.toLocaleString('en-IN')} left`}
               </Text>
             </View>
             <View style={styles.barBg}>
-              <View style={[styles.barFill, { width: `${percent}%`, backgroundColor: barColor }]} />
+              <Animated.View style={[styles.barFill, { width: barWidth, backgroundColor: barColor }]} />
             </View>
-            <Text style={styles.limitText}>of ₹{limit.toLocaleString('en-IN')} budget</Text>
+            <View style={styles.barFooter}>
+              <Text style={styles.pctText}>{Math.round(percent)}% used</Text>
+              <Text style={styles.limitText}>of ₹{limit.toLocaleString('en-IN')}</Text>
+            </View>
           </>
         ) : (
           <Text style={styles.nobudget}>Tap "Set Budget" to track your monthly limit</Text>
@@ -55,7 +75,7 @@ export default function BudgetCard({ limit, spent, onUpdated }) {
       <Modal transparent animationType="fade" visible={modalVisible} onRequestClose={() => setModalVisible(false)}>
         <View style={styles.overlay}>
           <View style={styles.modal}>
-            <Text style={styles.modalTitle}>Set Monthly Budget</Text>
+            <Text style={styles.modalTitle}>Monthly Budget</Text>
             <TextInput
               style={styles.modalInput}
               placeholder="e.g. 10000"
@@ -82,30 +102,35 @@ export default function BudgetCard({ limit, spent, onUpdated }) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: COLORS.white, borderRadius: 16, marginHorizontal: 16,
-    padding: 16, marginBottom: 8, elevation: 2, shadowColor: '#000',
-    shadowOpacity: 0.06, shadowRadius: 8,
+    backgroundColor: COLORS.white, borderRadius: 18, marginHorizontal: 16,
+    padding: 16, marginBottom: 8,
+    shadowColor: COLORS.primary, shadowOpacity: 0.08, shadowRadius: 10, elevation: 3,
   },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
-  title: { fontSize: 15, fontWeight: '700', color: COLORS.text },
-  editBtn: { fontSize: 13, color: COLORS.primary, fontWeight: '600' },
-  amounts: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 },
-  spent: { fontSize: 14, color: COLORS.text, fontWeight: '600' },
-  remaining: { fontSize: 14, color: COLORS.success, fontWeight: '600' },
-  barBg: { height: 8, backgroundColor: COLORS.border, borderRadius: 4, overflow: 'hidden' },
-  barFill: { height: 8, borderRadius: 4 },
-  limitText: { fontSize: 12, color: COLORS.subtext, marginTop: 6 },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  titleIcon: { fontSize: 16 },
+  title: { fontSize: 15, fontWeight: '800', color: COLORS.text },
+  editBtn: { backgroundColor: COLORS.primaryLight, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10 },
+  editBtnText: { fontSize: 13, color: COLORS.primary, fontWeight: '700' },
+  amounts: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 10 },
+  spent: { fontSize: 14, color: COLORS.text, fontWeight: '700' },
+  remaining: { fontSize: 13, color: COLORS.success, fontWeight: '700' },
+  barBg: { height: 10, backgroundColor: COLORS.border, borderRadius: 5, overflow: 'hidden' },
+  barFill: { height: 10, borderRadius: 5 },
+  barFooter: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 },
+  pctText: { fontSize: 12, color: COLORS.subtext, fontWeight: '600' },
+  limitText: { fontSize: 12, color: COLORS.subtext },
   nobudget: { fontSize: 13, color: COLORS.subtext, marginTop: 4 },
-  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'center', alignItems: 'center' },
-  modal: { backgroundColor: COLORS.white, borderRadius: 20, padding: 24, width: '85%' },
-  modalTitle: { fontSize: 18, fontWeight: '700', color: COLORS.text, marginBottom: 16 },
+  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', alignItems: 'center' },
+  modal: { backgroundColor: COLORS.white, borderRadius: 22, padding: 24, width: '85%' },
+  modalTitle: { fontSize: 18, fontWeight: '800', color: COLORS.text, marginBottom: 16 },
   modalInput: {
-    borderWidth: 1, borderColor: COLORS.border, borderRadius: 12,
+    borderWidth: 1.5, borderColor: COLORS.border, borderRadius: 12,
     padding: 14, fontSize: 16, color: COLORS.text, marginBottom: 16,
   },
   modalRow: { flexDirection: 'row', gap: 10 },
-  cancelBtn: { flex: 1, padding: 14, borderRadius: 12, borderWidth: 1, borderColor: COLORS.border, alignItems: 'center' },
-  cancelText: { color: COLORS.subtext, fontWeight: '600' },
+  cancelBtn: { flex: 1, padding: 14, borderRadius: 12, borderWidth: 1.5, borderColor: COLORS.border, alignItems: 'center' },
+  cancelText: { color: COLORS.subtext, fontWeight: '700' },
   saveBtn: { flex: 1, padding: 14, borderRadius: 12, backgroundColor: COLORS.primary, alignItems: 'center' },
-  saveText: { color: '#fff', fontWeight: '700' },
+  saveText: { color: '#fff', fontWeight: '800' },
 });
