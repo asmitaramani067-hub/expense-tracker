@@ -82,3 +82,49 @@ export function sumExpenses(expenses) {
 export function getPeriodLabel(periodKey) {
   return PERIODS.find(p => p.key === periodKey)?.label || 'All Time';
 }
+
+/**
+ * Returns the number of days in the given period.
+ * For 'this_month' it uses days elapsed so far (so daily avg is meaningful mid-month).
+ * For completed periods it uses the full span.
+ */
+export function getPeriodDays(periodKey) {
+  const now = new Date();
+  switch (periodKey) {
+    case 'this_week':
+      return now.getDay() + 1; // days elapsed in current week (Sun=1 … Sat=7)
+    case 'last_week':
+      return 7;
+    case 'this_month':
+      return now.getDate(); // days elapsed so far this month
+    case 'last_month': {
+      // total days in last month
+      return new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+    }
+    case 'last_3months': {
+      const start = new Date(now.getFullYear(), now.getMonth() - 2, 1);
+      const end   = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+      return Math.round((end - start) / (1000 * 60 * 60 * 24)) + 1;
+    }
+    case 'this_year': {
+      const startOfYear = new Date(now.getFullYear(), 0, 1);
+      return Math.round((now - startOfYear) / (1000 * 60 * 60 * 24)) + 1;
+    }
+    case 'last_year': {
+      return (now.getFullYear() - 1) % 4 === 0 ? 366 : 365;
+    }
+    default:
+      return null;
+  }
+}
+
+/**
+ * Returns daily average spend for the given period.
+ * Returns null if not calculable (e.g. 'all' period).
+ */
+export function getDailyAverage(expenses, periodKey) {
+  const days = getPeriodDays(periodKey);
+  if (!days || days <= 0) return null;
+  const total = sumExpenses(filterByPeriod(expenses, periodKey));
+  return Math.round(total / days);
+}

@@ -13,7 +13,7 @@ import EditExpenseModal from '../components/EditExpenseModal';
 import Loader from '../components/Loader';
 import { getExpenses, deleteExpense, getBudget, getSalaryData } from '../services/api';
 import { COLORS } from '../utils/colors';
-import { filterByPeriod, sumExpenses, getPeriodLabel } from '../utils/dateFilters';
+import { filterByPeriod, sumExpenses, getPeriodLabel, getDailyAverage } from '../utils/dateFilters';
 
 const QUICK_PERIODS = ['this_week', 'last_week', 'this_month', 'last_month', 'last_3months', 'this_year', 'last_year'];
 
@@ -68,6 +68,7 @@ export default function HomeScreen({ user }) {
 
   const filteredExpenses = filterByPeriod(allExpenses, activePeriod);
   const periodTotal      = sumExpenses(filteredExpenses);
+  const dailyAvg         = getDailyAverage(allExpenses, activePeriod);
   const recentExpenses   = filteredExpenses.slice(0, 6);
 
   const prevPeriodMap = {
@@ -137,6 +138,14 @@ export default function HomeScreen({ user }) {
               </View>
             )}
           </View>
+          {dailyAvg !== null && (
+            <View style={styles.dailyAvgRow}>
+              <Icon name="calendar-today" size={13} color={COLORS.accent} style={{ marginRight: 5 }} />
+              <Text style={styles.dailyAvgText}>
+                Daily avg: <Text style={styles.dailyAvgAmount}>₹{dailyAvg.toLocaleString('en-IN')}</Text>
+              </Text>
+            </View>
+          )}
         </Animated.View>
 
         <SalaryCard data={salaryData} onUpdated={load} />
@@ -231,6 +240,9 @@ const styles = StyleSheet.create({
   totalChipText: { fontSize: 12, color: COLORS.primary, fontWeight: '700' },
   trendChip: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: 20 },
   trendText: { fontSize: 12, fontWeight: '700' },
+  dailyAvgRow: { flexDirection: 'row', alignItems: 'center', marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: COLORS.border },
+  dailyAvgText: { fontSize: 13, color: COLORS.subtext, fontWeight: '600' },
+  dailyAvgAmount: { color: COLORS.accent, fontWeight: '800' },
 
   sectionHeader: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
