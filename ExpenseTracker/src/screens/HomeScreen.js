@@ -14,6 +14,7 @@ import Loader from '../components/Loader';
 import { getExpenses, deleteExpense, getBudget, getSalaryData } from '../services/api';
 import { COLORS } from '../utils/colors';
 import { filterByPeriod, sumExpenses, getPeriodLabel, getDailyAverage } from '../utils/dateFilters';
+import { scheduleReminderIfNeeded } from '../utils/notifications';
 
 const QUICK_PERIODS = ['this_week', 'last_week', 'this_month', 'last_month', 'last_3months', 'this_year', 'last_year'];
 
@@ -38,6 +39,8 @@ export default function HomeScreen({ user }) {
     setAllExpenses(Array.isArray(exps) ? exps : []);
     setBudget(bud || { limit: 0, spent: 0 });
     setSalaryData(sal || { salary: 0, emis: [], totalEMI: 0, totalExpenses: 0, balance: 0 });
+    // Reschedule reminder based on whether user logged anything today
+    scheduleReminderIfNeeded(Array.isArray(exps) ? exps : []);
   }, []);
 
   useEffect(() => {

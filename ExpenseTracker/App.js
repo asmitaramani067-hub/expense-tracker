@@ -11,6 +11,7 @@ import AuthScreen from './src/screens/AuthScreen';
 import Loader from './src/components/Loader';
 import { COLORS } from './src/utils/colors';
 import { getStoredToken, getStoredUser, logout } from './src/services/api';
+import { initNotifications } from './src/utils/notifications';
 
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
@@ -98,6 +99,10 @@ function MainTabs({ user, onLogout }) {
 export default function App() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    initNotifications(); // set up channel + handler once on app start
+  }, []);
 
   useEffect(() => {
     (async () => {
