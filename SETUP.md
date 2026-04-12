@@ -104,3 +104,7 @@ db.expenses.insertMany([
   { amount: 150, category: "Food", note: "lunch", date: new Date() },
 ])
 ```
+
+npx react-native bundle --platform android --dev false --entry-file index.js --bundle-output android/app/src/main/assets/index.android.bundle --assets-dest android/app/src/main/res
+
+adb install -r android/app/build/outputs/apk/debug/app-debug.apk

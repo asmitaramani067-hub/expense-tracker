@@ -129,21 +129,23 @@ export default function ExpensesScreen() {
       )}
 
       {/* Category filter */}
-      <ScrollView
-        horizontal showsHorizontalScrollIndicator={false}
-        style={styles.filterScroll}
-        contentContainerStyle={styles.filterContent}
-      >
-        {CATEGORIES.map((cat) => (
-          <TouchableOpacity
-            key={cat}
-            style={[styles.chip, activeCategory === cat && styles.chipActive]}
-            onPress={() => setActiveCategory(cat)}
-          >
-            <Text style={[styles.chipText, activeCategory === cat && styles.chipTextActive]}>{cat}</Text>
-          </TouchableOpacity>
-        ))}
-      </ScrollView>
+      <View style={styles.filterScroll}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.filterContent}
+        >
+          {CATEGORIES.map((cat) => (
+            <TouchableOpacity
+              key={cat}
+              style={[styles.chip, activeCategory === cat && styles.chipActive]}
+              onPress={() => setActiveCategory(cat)}
+            >
+              <Text style={[styles.chipText, activeCategory === cat && styles.chipTextActive]}>{cat}</Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+      </View>
 
       {/* Count */}
       {filtered.length > 0 && (
@@ -239,14 +241,21 @@ const styles = StyleSheet.create({
   periodOptionTextActive: { color: COLORS.primary, fontWeight: '800' },
   periodCheck: { fontSize: 14, color: COLORS.primary, fontWeight: '800' },
 
-  filterScroll: { maxHeight: 50 },
-  filterContent: { paddingHorizontal: 16, paddingBottom: 8, gap: 8 },
+  filterScroll: { height: 48, marginBottom: 4 },
+  filterContent: { paddingHorizontal: 16, alignItems: 'center', flexDirection: 'row' },
   chip: {
-    paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20,
-    borderWidth: 1.5, borderColor: COLORS.border, backgroundColor: COLORS.white,
+    height: 36,
+    paddingHorizontal: 16,
+    borderRadius: 18,
+    borderWidth: 1.5,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.white,
+    marginRight: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   chipActive: { backgroundColor: COLORS.primary, borderColor: COLORS.primary },
-  chipText: { fontSize: 13, color: COLORS.subtext, fontWeight: '700' },
+  chipText: { fontSize: 13, color: COLORS.subtext, fontWeight: 'normal' },
   chipTextActive: { color: '#fff' },
 
   countText: { fontSize: 12, color: COLORS.subtext, marginHorizontal: 16, marginBottom: 4, fontWeight: '600' },
