@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import {
   View, Text, StyleSheet, ScrollView,
-  RefreshControl, StatusBar, TouchableOpacity, Animated,
+  RefreshControl, StatusBar, TouchableOpacity, Animated, Alert,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import QuickAdd from '../components/QuickAdd';
@@ -9,12 +9,15 @@ import ExpenseCard from '../components/ExpenseCard';
 import SMSPopup from '../components/SMSPopup';
 import BudgetCard from '../components/BudgetCard';
 import SalaryCard from '../components/SalaryCard';
+import CategoryLimitsCard from '../components/CategoryLimitsCard';
 import EditExpenseModal from '../components/EditExpenseModal';
+import AddExpenseModal from '../components/AddExpenseModal';
 import Loader from '../components/Loader';
 import { getExpenses, deleteExpense, getBudget, getSalaryData } from '../services/api';
 import { COLORS } from '../utils/colors';
 import { filterByPeriod, sumExpenses, getPeriodLabel, getDailyAverage } from '../utils/dateFilters';
 import { scheduleReminderIfNeeded } from '../utils/notifications';
+import { getCategoryLimits, checkLimitsExceeded } from '../utils/categoryLimits';
 
 const QUICK_PERIODS = ['this_week', 'last_week', 'this_month', 'last_month', 'last_3months', 'this_year', 'last_year'];
 
@@ -26,6 +29,7 @@ export default function HomeScreen({ user }) {
   const [refreshing, setRefreshing]     = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
   const [activePeriod, setActivePeriod] = useState('this_month');
+  const [showAdd, setShowAdd]           = useState(false);
 
   // Animations
   const headerAnim = useRef(new Animated.Value(0)).current;
@@ -41,6 +45,12 @@ export default function HomeScreen({ user }) {
     setSalaryData(sal || { salary: 0, emis: [], totalEMI: 0, totalExpenses: 0, balance: 0 });
     // Reschedule reminder based on whether user logged anything today
     scheduleReminderIfNeeded(Array.isArray(exps) ? exps : []);
+    // Check category limits
+    const limits = await getCategoryLimits();
+    const exceeded = checkLimitsExceeded(Array.isArray(exps) ? exps : [], limits).filter(a => a.exceeded);
+    exceeded.forEach(a => {
+      Alert.alert('⚠️ Limit Exceeded', `${a.category}: ₹${a.spent.toLocaleString('en-IN')} spent of ₹${a.limit.toLocaleString('en-IN')} limit this month.`);
+    });
   }, []);
 
   useEffect(() => {
@@ -153,7 +163,7 @@ export default function HomeScreen({ user }) {
 
         <SalaryCard data={salaryData} onUpdated={load} />
         <BudgetCard limit={budget.limit} spent={budget.spent} onUpdated={load} />
-        <QuickAdd onAdded={load} />
+        <CategoryLimitsCard expenses={allExpenses} onUpdated={load} />
 
         {recentExpenses.length > 0 ? (
           <>
@@ -179,6 +189,12 @@ export default function HomeScreen({ user }) {
 
       <SMSPopup onAdded={load} />
       <EditExpenseModal visible={!!editItem} expense={editItem} onClose={() => setEditItem(null)} onSaved={load} />
+
+      {/* FAB */}
+      <TouchableOpacity style={styles.fab} onPress={() => setShowAdd(true)}>
+        <Icon name="plus" size={28} color="#fff" />
+      </TouchableOpacity>
+      <AddExpenseModal visible={showAdd} onClose={() => setShowAdd(false)} onAdded={load} />
     </View>
   );
 }
@@ -259,4 +275,12 @@ const styles = StyleSheet.create({
   emptyIcon: { fontSize: 52, marginBottom: 12 },
   emptyTitle: { fontSize: 18, fontWeight: '700', color: COLORS.text },
   emptyHint: { fontSize: 14, color: COLORS.subtext, marginTop: 4, textAlign: 'center', paddingHorizontal: 32 },
+
+  fab: {
+    position: 'absolute', bottom: 24, right: 24,
+    width: 58, height: 58, borderRadius: 29,
+    backgroundColor: COLORS.primary,
+    justifyContent: 'center', alignItems: 'center',
+    elevation: 8, shadowColor: COLORS.primary, shadowOpacity: 0.45, shadowRadius: 12,
+  },
 });

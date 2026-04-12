@@ -57,6 +57,38 @@ export const logout = async () => {
   await AsyncStorage.removeItem('auth_user');
 };
 
+export const changePassword = async (oldPassword, newPassword) => {
+  try {
+    await client.put('/auth/change-password', { oldPassword, newPassword });
+    return { success: true };
+  } catch (err) {
+    const msg = err.response?.data?.error || err.response?.data?.message;
+    return { success: false, error: msg || 'Could not change password' };
+  }
+};
+
+export const deleteAccount = async (password) => {
+  try {
+    await client.delete('/auth/account', { data: { password } });
+    await AsyncStorage.removeItem(TOKEN_KEY);
+    await AsyncStorage.removeItem('auth_user');
+    return { success: true };
+  } catch (err) {
+    const msg = err.response?.data?.error || err.response?.data?.message;
+    return { success: false, error: msg || 'Could not delete account' };
+  }
+};
+
+export const forgotPassword = async (email) => {
+  try {
+    await client.post('/auth/forgot-password', { email });
+    return { success: true };
+  } catch (err) {
+    const msg = err.response?.data?.error || err.response?.data?.message;
+    return { success: false, error: msg || 'Could not send reset email' };
+  }
+};
+
 export const getStoredUser = async () => {
   try {
     const u = await AsyncStorage.getItem('auth_user');
@@ -84,9 +116,14 @@ export const addExpense = async (text) => {
   }
 };
 
-export const addExpenseStructured = async (note, amount) => {
+export const addExpenseStructured = async (note, amount, category = 'Other', date = new Date()) => {
   try {
-    const { data } = await client.post('/expense', { note, amount: parseFloat(amount) });
+    const { data } = await client.post('/expense', {
+      note,
+      amount: parseFloat(amount),
+      category,
+      date: date instanceof Date ? date.toISOString() : date,
+    });
     return { success: true, data };
   } catch (err) {
     const status = err.response?.status;

@@ -7,6 +7,7 @@ import { Text, View, ActivityIndicator, StyleSheet } from 'react-native';
 import HomeScreen from './src/screens/HomeScreen';
 import ExpensesScreen from './src/screens/ExpensesScreen';
 import InsightsScreen from './src/screens/InsightsScreen';
+import ProfileScreen from './src/screens/ProfileScreen';
 import AuthScreen from './src/screens/AuthScreen';
 import Loader from './src/components/Loader';
 import { COLORS } from './src/utils/colors';
@@ -21,6 +22,7 @@ const TAB_ICONS = {
   Home:     { active: 'home',            inactive: 'home-outline' },
   Expenses: { active: 'receipt',         inactive: 'receipt-outline' },
   Insights: { active: 'chart-bar',       inactive: 'chart-bar' },
+  Profile:  { active: 'account-circle',  inactive: 'account-circle-outline' },
 };
 
 class ErrorBoundary extends React.Component {
@@ -79,7 +81,6 @@ function MainTabs({ user, onLogout }) {
                 {(user?.name || 'U')[0].toUpperCase()}
               </Text>
             </View>
-            <Text style={styles.logoutBtn} onPress={onLogout}>Logout</Text>
           </View>
         ),
       })}
@@ -92,6 +93,9 @@ function MainTabs({ user, onLogout }) {
       </Tab.Screen>
       <Tab.Screen name="Expenses" component={ExpensesScreen} options={{ title: 'My Expenses' }} />
       <Tab.Screen name="Insights" component={InsightsScreen} options={{ title: 'Insights' }} />
+      <Tab.Screen name="Profile" options={{ title: 'Profile' }}>
+        {(props) => <ProfileScreen {...props} user={user} onLogout={onLogout} />}
+      </Tab.Screen>
     </Tab.Navigator>
   );
 }
