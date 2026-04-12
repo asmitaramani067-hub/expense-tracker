@@ -49,12 +49,11 @@ export default function AuthScreen({ onAuth }) {
   };
 
   const switchMode = () => {
-    Animated.sequence([
-      Animated.timing(cardFade, { toValue: 0, duration: 100, useNativeDriver: true }),
-      Animated.timing(cardFade, { toValue: 1, duration: 200, useNativeDriver: true }),
-    ]).start();
-    setMode(m => m === 'login' ? 'register' : 'login');
-    setName(''); setEmail(''); setPassword('');
+    Animated.timing(cardFade, { toValue: 0, duration: 150, useNativeDriver: true }).start(() => {
+      setMode(m => m === 'login' ? 'register' : 'login');
+      setName(''); setEmail(''); setPassword('');
+      Animated.timing(cardFade, { toValue: 1, duration: 200, useNativeDriver: true }).start();
+    });
   };
 
   const handleForgotPassword = async () => {

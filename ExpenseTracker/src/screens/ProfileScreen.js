@@ -202,12 +202,13 @@ export default function ProfileScreen({ user, onLogout, onUserUpdate }) {
         </View>
       </Modal>
 
-      {/* Delete Account Modal */}      <Modal transparent animationType="slide" visible={modal === 'delete'} onRequestClose={() => setModal(null)}>
+      {/* Delete Account Modal */}   
+         <Modal transparent animationType="slide" visible={modal === 'delete'} onRequestClose={() => setModal(null)}>
         <View style={styles.overlay}>
           <View style={styles.sheet}>
             <View style={styles.handle} />
             <View style={styles.deleteHeader}>
-              <Icon name="alert-circle" size={32} color={COLORS.danger} />
+              {/* <Icon name="alert-circle" size={32} color={COLORS.danger} /> */}
               <Text style={styles.sheetTitle}>Delete Account</Text>
             </View>
             <Text style={styles.deleteWarning}>
